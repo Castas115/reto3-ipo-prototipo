@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Prototipo R3 - escaneo e historial</title>
+<style>
+body { font-family: Arial, Helvetica, sans-serif; background: #e9e9e9; margin: 0; padding: 20px; }
+h1 { font-size: 16px; }
+.tabs { margin-bottom: 16px; }
+.tabs button { padding: 6px 12px; margin-right: 6px; border: 1px solid #333; background: #fff; cursor: pointer; }
+.tabs button.on { background: #333; color: #fff; }
+.phone { width: 300px; min-height: 480px; border: 2px solid #333; background: #fff; padding: 10px; position: relative; }
+.screen { display: none; }
+.screen.on { display: block; }
+.row { border: 1px solid #999; padding: 8px; margin-bottom: 6px; }
+.cam { border: 2px solid #999; text-align: center; padding: 30px 8px; color: #555; }
+.cam.ok { border-color: #2e7d32; }
+.btn { border: 1px solid #333; padding: 6px 8px; text-align: center; cursor: pointer; margin-bottom: 6px; background: #fafafa; }
+.btn:hover { background: #eee; }
+.link { text-decoration: underline; cursor: pointer; color: #1a4; }
+.toast { border: 1px dashed #333; padding: 6px; font-size: 12px; margin-top: 6px; }
+.list-item { border: 1px solid #999; padding: 6px; display: flex; justify-content: space-between; margin-bottom: 4px; cursor: pointer; }
+.list-item:hover { background: #f3f3f3; }
+.star { cursor: pointer; }
+.star.on { color: #c62828; }
+.back { font-size: 12px; color: #555; cursor: pointer; margin-bottom: 8px; }
+.notas { font-size: 11px; color: #666; margin-top: 10px; max-width: 300px; }
+</style>
+</head>
+<body>
+
+<h1>Prototipo R3</h1>
+
+<div class="tabs">
+<button id="tab-a" class="on" onclick="setFlow('a')">Flujo 1: escaneo</button>
+<button id="tab-b" onclick="setFlow('b')">Flujo 2: historial</button>
+</div>
+
+<div class="phone" id="flow-a">
+
+<div class="screen on" id="a1">
+  <div class="cam" id="a1cam">cámara en vivo</div>
+  <div class="link" onclick="go('a1cam','ok'); setTimeout(function(){show('a2')},600)">[simular lectura código]</div>
+  <div class="btn" onclick="show('a4')">escribir nombre</div>
+</div>
+
+<div class="screen" id="a2">
+  <div class="row">Nutri-Score E</div>
+  <div class="row">Copos de avena · 400g</div>
+  <div class="btn" onclick="show('a3')">guardar en historial</div>
+  <div class="back" onclick="show('a1')">&lt; volver a escanear</div>
+  <div class="link" onclick="show('a5')">simular código no reconocido</div>
+</div>
+
+<div class="screen" id="a3">
+  <div class="row">Nutri-Score E</div>
+  <div class="row">Copos de avena · 400g</div>
+  <div class="toast">Guardado ✓ · ver historial</div>
+  <div class="back" onclick="show('a1')">&lt; volver a escanear</div>
+</div>
+
+<div class="screen" id="a5">
+  <div class="row">código no reconocido</div>
+  <div class="btn" onclick="show('a4')">buscar por nombre</div>
+  <div class="btn" onclick="show('a1')">reintentar escaneo</div>
+  <div class="btn" onclick="show('a2')">foto de la etiqueta</div>
+</div>
+
+<div class="screen" id="a4">
+  <div class="row">avena_|</div>
+  <div class="list-item" onclick="show('a2')"><span>Copos de avena 400g</span><span>&gt;</span></div>
+  <div class="back" onclick="show('a1')">&lt; volver a escanear</div>
+</div>
+
+</div>
+
+<div class="phone" id="flow-b" style="display:none;">
+
+<div class="screen on" id="b1">
+  <div class="row">buscar en historial...</div>
+  <div class="list-item" onclick="show('b2')"><span>Copos de avena (comprado)</span><span>★</span></div>
+  <div class="list-item" onclick="show('b3')"><span>Yogur natural (favorito)</span><span>★</span></div>
+  <div class="list-item" onclick="show('b2')"><span>Galletas (solo visto)</span><span>☆</span></div>
+  <div class="notas">leyenda: comprado / favorito / solo visto</div>
+</div>
+
+<div class="screen" id="b2">
+  <div class="row">Nutri-Score B</div>
+  <div class="row">producto</div>
+  <div class="star" id="starb2" onclick="toggleStar('starb2')">☆ marcar favorito</div>
+  <div class="back" onclick="show('b1')">&lt; volver a historial</div>
+</div>
+
+<div class="screen" id="b3">
+  <div class="row">Nutri-Score B</div>
+  <div class="row">Yogur natural · 125g</div>
+  <div class="btn" onclick="show('b4')">eliminar</div>
+  <div class="back" onclick="show('b1')">&lt; volver a historial</div>
+</div>
+
+<div class="screen" id="b4">
+  <div class="row">¿eliminar "Yogur natural"?</div>
+  <div class="btn" onclick="show('b5')">eliminar</div>
+  <div class="btn" onclick="show('b3')">cancelar</div>
+</div>
+
+<div class="screen" id="b5">
+  <div class="row">Copos de avena</div>
+  <div class="row">Galletas</div>
+  <div class="toast">eliminado · <span class="link" onclick="show('b1')">deshacer</span></div>
+</div>
+
+</div>
+
+<script>
+function show(id) {
+  var flow = id.charAt(0) === 'a' ? 'flow-a' : 'flow-b';
+  var screens = document.getElementById(flow).getElementsByClassName('screen');
+  for (var i = 0; i < screens.length; i++) screens[i].classList.remove('on');
+  document.getElementById(id).classList.add('on');
+}
+function go(id, cls) { document.getElementById(id).classList.add(cls); }
+function toggleStar(id) {
+  var el = document.getElementById(id);
+  if (el.classList.contains('on')) { el.classList.remove('on'); el.textContent = '☆ marcar favorito'; }
+  else { el.classList.add('on'); el.textContent = '★ favorito (guardado)'; }
+}
+function setFlow(f) {
+  document.getElementById('flow-a').style.display = f === 'a' ? 'block' : 'none';
+  document.getElementById('flow-b').style.display = f === 'b' ? 'block' : 'none';
+  document.getElementById('tab-a').classList.toggle('on', f === 'a');
+  document.getElementById('tab-b').classList.toggle('on', f === 'b');
+}
+</script>
+
+</body>
+</html>
